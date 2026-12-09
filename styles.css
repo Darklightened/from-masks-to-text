@@ -97,6 +97,7 @@ section { scroll-margin-top: 90px; }
 .experiment { margin-top: 116px; }
 #training { --stage: #f4b9d9; }
 #reverse { --stage: #bcf5dc; }
+#ordering { --stage: #bcddf8; }
 #compare { --stage: #dec5ff; }
 .experiment .eyebrow, .experiment .label { color: var(--stage, var(--purple)); }
 .experiment .rule { background: var(--stage, var(--purple)); }
@@ -104,6 +105,28 @@ section { scroll-margin-top: 90px; }
 #reverse .lab-main { background: radial-gradient(ellipse at 26% 68%, #1c343360, transparent 75%), var(--panel); }
 #reverse .primary { background: var(--mint); border-color: #d2ffe9; color: #141c20; box-shadow: 0 6px 25px #a3f4d61b; }
 #reverse .primary:hover:not(:disabled) { background: #dafbec; }
+.ordering-lab { background: var(--panel-alt); border: 1px solid #443652; border-radius: var(--radius); overflow: hidden; }
+.ordering-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 28px; padding: clamp(19px, 3vw, 32px); }
+.ordering-controls .context-line { margin: 10px 0 0; }
+.ordering-controls .select-label { flex: 0 1 248px; }
+.ordering-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ordering-card { min-width: 0; padding: clamp(19px, 3vw, 32px); border-top: 1px solid #443652; background: radial-gradient(ellipse at 18% 0%, #302146a0, transparent 75%), var(--panel); }
+.ordering-card + .ordering-card { border-left: 1px solid #443652; background: radial-gradient(ellipse at 22% 0%, #1e394080, transparent 80%), var(--panel); }
+.ordering-card + .ordering-card .stat-grid strong { color: var(--mint); }
+.ordering-choice { margin-top: 13px; font: .88rem/1.5 var(--mono); color: var(--text); }
+.ordering-card .bars { min-height: 64px; align-content: start; }
+.ordering-explanation { border-top: 1px solid #443652; padding: 18px clamp(19px, 3vw, 32px); }
+.ordering-explanation > p { color: #e8def3; }
+.ordering-explanation details { margin-top: 10px; color: var(--muted); font-size: .91rem; line-height: 1.54; }
+.ordering-explanation summary { cursor: pointer; color: var(--stage); width: fit-content; }
+.ordering-explanation details p { margin-top: 8px; max-width: 90ch; }
+.ordering-papers { margin-top: 30px; }
+.ordering-papers > h3 { font-size: 1.28rem; font-weight: 620; letter-spacing: -.035em; margin-bottom: 14px; }
+.ordering-paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.ordering-paper-grid article { display: grid; align-content: start; gap: 6px; background: #1c1628; border: 1px solid #3f3450; border-radius: 11px; padding: 16px; }
+.ordering-paper-grid h4 { margin: 0; font-weight: 620; font-size: 1rem; }
+.ordering-paper-grid p:not(.label) { color: var(--muted); font-size: .91rem; line-height: 1.48; }
+.ordering-paper-grid a { width: fit-content; color: var(--stage); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; margin-top: 2px; }
 .section-head { display: grid; grid-template-columns: 1.38fr .62fr; align-items: end; gap: 37px; margin-bottom: 25px; }
 .section-head h2 { margin-top: 12px; font-size: clamp(2.45rem, 5.2vw, 5.15rem); font-weight: 620; letter-spacing: -.082em; line-height: .98; }
 .section-head > p { color: var(--muted); font-size: 1rem; line-height: 1.62; max-width: 35ch; padding-bottom: 3px; }
@@ -255,6 +278,13 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 2px sol
   .experiment { margin-top: 67px; }
 }
 @media (max-width: 540px) {
+  .nav-inner { display: grid; justify-content: stretch; align-content: start; gap: 0; padding-top: 10px; }
+  .brand { width: fit-content; }
+  .site-header nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .site-header nav a { text-align: center; }
+  section { scroll-margin-top: 100px; }
+  .ordering-cards, .ordering-paper-grid { grid-template-columns: 1fr; }
+  .ordering-card + .ordering-card { border-left: 0; }
   .control-row.reverse-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reverse-controls > label:first-child { grid-column: 1 / -1; }
 }

@@ -3,16 +3,18 @@ import {
   maskUniforms, parallelComparison, reverseTrajectory, support,
 } from './engine.mjs';
 import { initHero } from './scene.mjs';
+import { compareOrder } from './ordering.mjs';
 
 const byId = (id) => document.getElementById(id);
 const text = (id, value) => { byId(id).textContent = value; };
 const number = (value) => value.toFixed(2);
 const percent = (value, digits = 0) => (100 * value).toFixed(digits) + '%';
 const length = CORPUS[0].tokens.length;
-const phases = ['forward', 'training', 'reverse', 'compare'];
+const phases = ['forward', 'training', 'reverse', 'ordering', 'compare'];
 const forwardState = { seed: 6, selected: 1 };
 const training = { selected: 3, example: null, model: createDenoiser(55), history: [] };
 const reverse = { selected: 3, seed: 8, index: 0, frames: [], timer: null };
+const ordering = { a: null, b: null };
 const comparison = { details: parallelComparison(), showSubject: false, distribution: 'parallel', runs: 0 };
 
 function node(tag, className, content) {
@@ -348,6 +350,56 @@ function togglePlayback() {
   reverse.timer = window.setInterval(() => reverseStep(reverse.index + 1), 680);
 }
 
+function orderPosition(position) {
+  return position === 1 ? 'subject' : 'food';
+}
+
+function renderOrderingBranch(side) {
+  const result = ordering[side];
+  const reveal = byId('order-branch-' + side).value;
+  const branch = result.branches.find(({ token }) => token === reveal);
+  text('order-next-' + side, 'Next ' + orderPosition(result.second) + ' distribution');
+  barsInto('order-bars-' + side, branch?.next ?? []);
+}
+
+function renderOrderingPolicy(side, predict) {
+  const policy = byId('order-policy-' + side).value;
+  const result = compareOrder(policy, predict);
+  ordering[side] = result;
+  text('order-choice-' + side, 'Reveal ' + orderPosition(result.first) + ' first');
+  text('order-confidence-' + side, percent(result.confidence, 1));
+  text('order-entropy-' + side, result.remainingEntropy.toFixed(3) + ' bits');
+  text('order-outside-' + side, percent(result.outsideMass, 1));
+  text('order-tv-' + side, percent(result.totalVariation, 1));
+  const select = byId('order-branch-' + side);
+  const previous = select.value;
+  select.replaceChildren(...result.branches.map(({ token, probability }) => {
+    const option = node('option', '', token + ' · ' + percent(probability, 1));
+    option.value = token;
+    return option;
+  }));
+  if (result.branches.some(({ token }) => token === previous)) select.value = previous;
+  renderOrderingBranch(side);
+}
+
+function renderOrdering() {
+  const learned = byId('ordering-predictor').value === 'learned';
+  const predict = learned ? training.model.predict : conditional;
+  renderOrderingPolicy('a', predict);
+  renderOrderingPolicy('b', predict);
+  const { a, b } = ordering;
+  const differences = new Map(a.distribution.map(({ tokens, probability }) => [tokens.join(' '), probability]));
+  for (const { tokens, probability } of b.distribution) {
+    const sentence = tokens.join(' ');
+    differences.set(sentence, (differences.get(sentence) ?? 0) - probability);
+  }
+  const difference = [...differences.values()].reduce((sum, mass) => sum + Math.abs(mass), 0) / 2;
+  const message = learned
+    ? 'Model after ' + training.model.steps.toLocaleString('en') + ' training examples. The two policies’ final distributions differ by ' + percent(difference, 1) + ' in total variation.'
+    : 'Both policies recover the same final distribution. Revealing a food fixes the subject in this corpus, while revealing a subject still leaves two possible foods.';
+  text('order-insight', message);
+}
+
 function renderConditionalComparison() {
   const { context } = comparison.details;
   const selected = comparison.showSubject ? ['The', 'cat', 'eats', MASK] : context;
@@ -451,6 +503,7 @@ function updateModel(result, message) {
   renderTraining();
   text('training-status', message + ' Expected loss ' + number(result.validationLoss) + ' nats.');
   if (byId('reverse-mode').value === 'learned') buildReverse(true);
+  if (byId('ordering-predictor').value === 'learned') renderOrdering();
 }
 
 function populateCorpus() {
@@ -514,6 +567,7 @@ renderForward();
 training.history.push([0, training.model.evaluate()]);
 pickTraining(getForward());
 buildReverse();
+renderOrdering();
 renderConditionalComparison();
 renderJointComparison();
 
@@ -579,6 +633,12 @@ onToken('reverse-tokens', (index) => {
   reverse.selected = index;
   renderReverse();
 });
+for (const id of ['ordering-predictor', 'order-policy-a', 'order-policy-b']) {
+  byId(id).addEventListener('change', renderOrdering);
+}
+for (const side of ['a', 'b']) {
+  byId('order-branch-' + side).addEventListener('change', () => renderOrderingBranch(side));
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopReverse();
 });

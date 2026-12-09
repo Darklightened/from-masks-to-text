@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#100d18">
   <meta name="description" content="A course project on masked diffusion language models, using four sentences with known probabilities.">
   <title>From Masks to Text · Masked Diffusion Lab</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -14,7 +14,7 @@
     <div class="shell nav-inner">
       <a class="brand" href="#top" aria-label="Mask Lab home"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Mask<span>Lab</span></a>
       <nav aria-label="Experiments">
-        <a href="#forward">Forward</a><a href="#training">Training</a><a href="#reverse">Reverse</a><a href="#compare">Compare</a>
+        <a href="#forward">Forward</a><a href="#training">Training</a><a href="#reverse">Reverse</a><a href="#ordering">Ordering</a><a href="#compare">Compare</a>
       </nav>
       <a class="nav-notes" href="#notes">Method</a>
     </div>
@@ -138,6 +138,68 @@
       <p id="reverse-status" class="sr-only" role="status"></p>
     </section>
 
+    <section class="experiment shell" id="ordering" aria-labelledby="ordering-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="rule"></span> Token ordering</p><h2 id="ordering-title">Which token goes first?</h2></div>
+        <p>Keep the predictor and starting sentence fixed. Change only which word is revealed first.</p>
+      </div>
+      <div class="ordering-lab">
+        <div class="ordering-controls">
+          <div><span class="label">Shared starting context</span><p class="context-line">The <mark>[MASK]</mark> eats <mark>[MASK]</mark></p></div>
+          <label class="select-label" for="ordering-predictor">Predictor<select id="ordering-predictor"><option value="exact">Exact corpus conditionals</option><option value="learned">Training Lab model</option></select></label>
+        </div>
+        <div class="ordering-cards">
+          <article class="ordering-card">
+            <label class="select-label" for="order-policy-a">First policy<select id="order-policy-a">
+              <option value="confidence" selected>Confidence first</option><option value="information">Information first</option><option value="subject">Subject first</option><option value="food">Food first</option>
+            </select></label>
+            <p id="order-choice-a" class="ordering-choice"></p>
+            <div class="stat-grid">
+              <div><span>Top probability</span><strong id="order-confidence-a"></strong></div>
+              <div><span>Expected entropy left</span><strong id="order-entropy-a"></strong></div>
+              <div><span>Mass outside corpus</span><strong id="order-outside-a"></strong></div>
+              <div><span>Distance from corpus</span><strong id="order-tv-a"></strong></div>
+            </div>
+            <label class="select-label" for="order-branch-a">Inspect a first reveal<select id="order-branch-a"></select></label>
+            <p id="order-next-a" class="board-label distribution-title"></p>
+            <div id="order-bars-a" class="bars" aria-label="Conditional probabilities after the first policy's reveal"></div>
+          </article>
+          <article class="ordering-card">
+            <label class="select-label" for="order-policy-b">Second policy<select id="order-policy-b">
+              <option value="confidence">Confidence first</option><option value="information" selected>Information first</option><option value="subject">Subject first</option><option value="food">Food first</option>
+            </select></label>
+            <p id="order-choice-b" class="ordering-choice"></p>
+            <div class="stat-grid">
+              <div><span>Top probability</span><strong id="order-confidence-b"></strong></div>
+              <div><span>Expected entropy left</span><strong id="order-entropy-b"></strong></div>
+              <div><span>Mass outside corpus</span><strong id="order-outside-b"></strong></div>
+              <div><span>Distance from corpus</span><strong id="order-tv-b"></strong></div>
+            </div>
+            <label class="select-label" for="order-branch-b">Inspect a first reveal<select id="order-branch-b"></select></label>
+            <p id="order-next-b" class="board-label distribution-title"></p>
+            <div id="order-bars-b" class="bars" aria-label="Conditional probabilities after the second policy's reveal"></div>
+          </article>
+        </div>
+        <div class="ordering-explanation">
+          <p id="order-insight" class="insight" aria-live="polite"></p>
+          <details><summary>How the scores are calculated</summary>
+            <p>Confidence first chooses the position whose most probable word has the highest probability. Information first computes the entropy of the second position for every possible first word, weights each entropy by that word’s probability, and chooses the first position with the lower average.</p>
+            <p>Both panels enumerate every two-step outcome. Distance from the corpus is total variation: half the sum of absolute differences between the generated and corpus probabilities across all pairs.</p>
+            <p>With exact conditionals, either order recovers the same joint distribution by the chain rule, <i>p</i>(subject)<i>p</i>(food | subject) = <i>p</i>(food)<i>p</i>(subject | food). This identity holds even when the first reveal leaves different amounts of uncertainty.</p>
+          </details>
+        </div>
+      </div>
+      <div class="ordering-papers">
+        <h3>Token ordering in recent work</h3>
+        <div class="ordering-paper-grid">
+          <article><p class="label">ICML 2026</p><h4>Downstream information</h4><p>Yang et al. balance certainty at the current position with the information that a reveal gives about other positions. The toy experiment isolates one step of that second calculation.</p><a href="https://proceedings.mlr.press/v306/yang26bx.html">Yang et al.</a></article>
+          <article><p class="label">May 2026 · preprint</p><h4>Order-dependent scores</h4><p>On 1,000 C4 examples, Yao found that changing the scoring order in LLaDA-2.1-mini shifted target log-likelihood by up to 0.49 nats per token.</p><a href="https://arxiv.org/abs/2606.00997">Yao</a></article>
+          <article><p class="label">November 2026 · preprint</p><h4>Dependencies and attention</h4><p>In LLaDA and Dream experiments with one token per step, an attention-based rule intended to resolve dependencies usually followed left-to-right order when it gained over baselines.</p><a href="https://arxiv.org/abs/2611.33823">Berrayana et al.</a></article>
+          <article><p class="label">NeurIPS 2026</p><h4>Entropy and batch size</h4><p>Cai and Li analyze random reveal orders where the cumulative entropy sets how many tokens to fill per step. Their bound describes this rule in the paper’s theoretical setting.</p><a href="https://arxiv.org/abs/2603.22248">Cai and Li</a></article>
+        </div>
+      </div>
+    </section>
+
     <section class="experiment shell" id="compare" aria-labelledby="compare-title">
       <div class="section-head">
         <div><p class="eyebrow"><span class="rule"></span> Parallel decoding</p><h2 id="compare-title">When tokens depend<br>on each other</h2></div>
@@ -185,6 +247,6 @@
     </section>
   </main>
   <footer class="site-footer"><div class="shell"><span>From Masks to Text <span class="footer-divider">/</span> Woojin Kim</span><a href="#top">Back to top</a></div></footer>
-  <script type="module" src="./main.mjs"></script>
+  <script type="module" src="./main.mjs?v=2"></script>
 </body>
 </html>
