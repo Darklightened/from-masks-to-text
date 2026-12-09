@@ -44,6 +44,15 @@ With the exact predictor, the subject has higher top-word probability (60% versu
 
 This example isolates the effect of a single reveal on the remaining uncertainty. Yang et al. propose a sampler that weighs downstream uncertainty against the uncertainty of the current action. Huang et al. found that uncertainty-based policies can favor boundary positions and frequent, low-information tokens on their reasoning and planning tasks. In a November preprint, Berrayana et al. found that an attention-based dependency heuristic often reduced to left-to-right decoding in matched one-token-at-a-time experiments on LLaDA and Dream. The four-sentence experiment tracks probability changes on a known distribution. The papers evaluate larger models and tasks. [Yang et al., ICML 2026](https://proceedings.mlr.press/v306/yang26bx.html) · [Huang et al., ACL 2026](https://aclanthology.org/2026.acl-long.311/) · [Berrayana et al., November 2026 preprint](https://arxiv.org/html/2611.33823v2)
 
+### Recorded model runs
+
+Open **Recorded generation** from the Ordering section. **Step** and **Play** show the recorded reveal events, and the scatterplot maps each output position to the step when it became visible. Click a token position to inspect it. The grid includes every recorded position and prints token text for a short excerpt.
+
+- In Makarov et al.’s NLD-3B example, GSM8K test item 28 and block 1, one token is already supplied. The other 31 commit over steps 0–8. The word `miles` commits at step 0 before the digits to its left, and eight positions commit together at step 7. [Figure 1](https://arxiv.org/pdf/2611.20693v1#page=2) · [Authors’ trace data](https://github.com/rmakarovv/fast-at-the-frontier/blob/main/paper/block_cands.json)
+- In the LLaDA authors’ log, each of the 64 recorded steps reveals a single position. Position 27 is first and position 1 appears at step 37. The experiment extracts the first visible frame of each position directly from the saved log. [Pinned LLaDA log](https://github.com/ML-GSAI/LLaDA/blob/57a3a4f96eccf7736415e528e481d32a4f94f7a8/visualization/sample_process.txt)
+
+These traces show when positions become visible for the recorded prompts and samplers. A batch reveals multiple positions in one recorded step, with no separate order within that step. Candidate predictions at still-masked positions are outside the scope of these replays.
+
 ### Compare
 
 In **Compare**, reveal the subject to see the conditional food probabilities. Then use **Run comparison** to draw 1,000 subject and food pairs with each sampler. Sequential sampling draws the food conditioned on the subject and reproduces the original joint distribution. Independent parallel sampling draws both words from their marginals under the same masked context. The probability of a compatible pair is $0.60^2+0.40^2=0.52$, so **48%** of independent pairs fall outside the four-sentence distribution. The simulated percentage varies by seed.
@@ -56,7 +65,7 @@ Run this command from the source directory to start a static file server.
 python -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000/). All training and sampling run in the browser. `engine.mjs` contains the corpus, predictor, and samplers. `ordering.mjs` enumerates the two-step trajectories. `main.mjs` connects the calculations to the interface, and `scene.mjs` draws the opening illustration.
+Open [localhost:8000](http://localhost:8000/). All training and sampling run in the browser. `engine.mjs` contains the corpus, predictor, and samplers. `ordering.mjs` enumerates the two-step trajectories. `traces.mjs` stores the published trace data, and `trace-player.mjs` renders the replay and scatterplot. `main.mjs` connects the calculations to the interface, and `scene.mjs` draws the opening illustration.
 
 ## References
 

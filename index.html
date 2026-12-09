@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#100d18">
   <meta name="description" content="A course project on masked diffusion language models, using four sentences with known probabilities.">
   <title>From Masks to Text · Masked Diffusion Lab</title>
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -141,7 +141,7 @@
     <section class="experiment shell" id="ordering" aria-labelledby="ordering-title">
       <div class="section-head">
         <div><p class="eyebrow"><span class="rule"></span> Token ordering</p><h2 id="ordering-title">Which token goes first?</h2></div>
-        <p>Keep the predictor and starting sentence fixed. Change only which word is revealed first.</p>
+        <div class="section-aside"><p>Keep the predictor and starting sentence fixed. Change only which word is revealed first.</p><a href="#traces">See recorded model runs</a></div>
       </div>
       <div class="ordering-lab">
         <div class="ordering-controls">
@@ -200,6 +200,47 @@
       </div>
     </section>
 
+    <section class="experiment shell" id="traces" aria-labelledby="traces-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="rule"></span> Recorded generation</p><h2 id="traces-title">How real models fill the blanks</h2></div>
+        <p>Replay two published runs. Look for later positions that become visible while positions to their left are still masked.</p>
+      </div>
+      <div class="lab traces-lab">
+        <div class="lab-main">
+          <div class="lab-heading"><h3>Commit replay</h3><span id="trace-model" class="chip"></span></div>
+          <label class="select-label" for="trace-example">Recorded run<select id="trace-example"></select></label>
+          <div class="range-block">
+            <label for="trace-timeline">Recorded step</label><output id="trace-step" for="trace-timeline"></output>
+            <input id="trace-timeline" type="range" min="0" max="1" value="0">
+            <div class="range-ends"><span>Initial state</span><span id="trace-last-step"></span></div>
+          </div>
+          <div class="action-row trace-actions">
+            <button id="trace-play" class="button primary" type="button">Play</button>
+            <button id="trace-back" class="button ghost" type="button">Back</button>
+            <button id="trace-next" class="button ghost" type="button">Step</button>
+            <button id="trace-reset" class="button reset" type="button">Restart</button>
+          </div>
+          <div class="token-board trace-board">
+            <div class="board-label"><span>Output positions</span><span id="trace-visible"></span></div>
+            <div id="trace-tokens" class="trace-tokens" aria-label="Recorded token positions"></div>
+            <div class="trace-legend"><span><i class="trace-new"></i> Revealed this step</span><span><i class="trace-seed"></i> Already supplied</span><span><i></i> Still masked</span></div>
+          </div>
+          <p id="trace-selection" class="insight trace-selection"></p>
+        </div>
+        <aside class="lab-side">
+          <span class="label">Commit step by output position</span>
+          <canvas id="trace-plot" role="img" aria-label="Scatterplot of output positions against recorded commit steps"></canvas>
+          <div class="chart-caption"><span>First output position</span><span>Last output position</span></div>
+          <div class="stat-grid"><div><span>Revealed this step</span><strong id="trace-batch"></strong></div><div><span>Largest batch in trace</span><strong id="trace-max-batch"></strong></div></div>
+          <p id="trace-finding" class="insight"></p>
+          <p id="trace-provenance" class="insight trace-provenance"></p>
+          <a id="trace-source" class="text-link"></a>
+        </aside>
+      </div>
+      <p class="insight trace-definition">A denoiser can propose candidates for many positions at once. These replays show when each position becomes visible. The commit pattern depends on the model, prompt, and sampler.</p>
+      <p id="trace-status" class="sr-only" role="status"></p>
+    </section>
+
     <section class="experiment shell" id="compare" aria-labelledby="compare-title">
       <div class="section-head">
         <div><p class="eyebrow"><span class="rule"></span> Parallel decoding</p><h2 id="compare-title">When tokens depend<br>on each other</h2></div>
@@ -247,6 +288,6 @@
     </section>
   </main>
   <footer class="site-footer"><div class="shell"><span>From Masks to Text <span class="footer-divider">/</span> Woojin Kim</span><a href="#top">Back to top</a></div></footer>
-  <script type="module" src="./main.mjs?v=2"></script>
+  <script type="module" src="./main.mjs?v=3"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ import {
 } from './engine.mjs';
 import { initHero } from './scene.mjs';
 import { compareOrder } from './ordering.mjs';
+import { initTracePlayer } from './trace-player.mjs';
 
 const byId = (id) => document.getElementById(id);
 const text = (id, value) => { byId(id).textContent = value; };
@@ -568,6 +569,7 @@ training.history.push([0, training.model.evaluate()]);
 pickTraining(getForward());
 buildReverse();
 renderOrdering();
+initTracePlayer();
 renderConditionalComparison();
 renderJointComparison();
 

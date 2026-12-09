@@ -98,6 +98,7 @@ section { scroll-margin-top: 90px; }
 #training { --stage: #f4b9d9; }
 #reverse { --stage: #bcf5dc; }
 #ordering { --stage: #bcddf8; }
+#traces { --stage: #f2bfa9; }
 #compare { --stage: #dec5ff; }
 .experiment .eyebrow, .experiment .label { color: var(--stage, var(--purple)); }
 .experiment .rule { background: var(--stage, var(--purple)); }
@@ -127,6 +128,28 @@ section { scroll-margin-top: 90px; }
 .ordering-paper-grid h4 { margin: 0; font-weight: 620; font-size: 1rem; }
 .ordering-paper-grid p:not(.label) { color: var(--muted); font-size: .91rem; line-height: 1.48; }
 .ordering-paper-grid a { width: fit-content; color: var(--stage); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; margin-top: 2px; }
+.section-aside { display: grid; gap: 7px; color: var(--muted); font-size: 1rem; line-height: 1.62; max-width: 36ch; }
+.section-aside a, .text-link { color: var(--stage, var(--purple)); width: fit-content; text-decoration: underline; text-underline-offset: 4px; }
+.section-aside a:hover, .text-link:hover { color: var(--text); }
+.traces-lab .lab-main { background: radial-gradient(ellipse at 25% 30%, #33233e88, transparent 74%), var(--panel); }
+.trace-tokens { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; margin-top: 11px; }
+.trace-token { min-width: 0; min-height: 45px; border-radius: 6px; border: 1px solid #4e3b62; background: #241a32; color: #e8d8f7; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 3px; justify-items: center; padding: 4px 2px; font: 500 clamp(.64rem, 1vw, .83rem)/1 var(--mono); }
+.trace-token span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trace-token small { color: var(--quiet); font-size: .65rem; }
+.trace-token[data-masked] { color: #b89cd9; background: repeating-linear-gradient(135deg, #261d36, #261d36 4px, #20182d 4px, #20182d 8px); }
+.trace-token[data-seed] { color: #f2bfa9; border-color: #80514c; background: #322431; }
+.trace-token[data-reveal] { color: var(--mint); border-color: #5ca58c; background: #1a332e; animation: shine .7s ease-out both; }
+.trace-token[aria-pressed=true] { outline: 1px solid var(--purple); outline-offset: 1px; }
+.trace-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 12px; color: var(--muted); font-size: .78rem; }
+.trace-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 3px; border-radius: 2px; background: #8564ad; }
+.trace-legend .trace-new { background: var(--mint); }
+.trace-legend .trace-seed { background: #f2bfa9; }
+.trace-selection { min-height: 1.58em; }
+.trace-actions { margin-top: 14px; }
+#trace-plot { display: block; width: 100%; height: 220px; margin-top: 15px; }
+.trace-provenance { margin: 14px 0 8px; padding-top: 12px; border-top: 1px solid #443652; }
+.trace-definition { margin-top: 13px; }
+.traces-lab .text-link { display: inline-block; font-size: .87rem; }
 .section-head { display: grid; grid-template-columns: 1.38fr .62fr; align-items: end; gap: 37px; margin-bottom: 25px; }
 .section-head h2 { margin-top: 12px; font-size: clamp(2.45rem, 5.2vw, 5.15rem); font-weight: 620; letter-spacing: -.082em; line-height: .98; }
 .section-head > p { color: var(--muted); font-size: 1rem; line-height: 1.62; max-width: 35ch; padding-bottom: 3px; }
@@ -285,6 +308,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 2px sol
   section { scroll-margin-top: 100px; }
   .ordering-cards, .ordering-paper-grid { grid-template-columns: 1fr; }
   .ordering-card + .ordering-card { border-left: 0; }
+  .trace-tokens { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .control-row.reverse-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reverse-controls > label:first-child { grid-column: 1 / -1; }
 }
@@ -309,6 +333,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 2px sol
   .hero h1 { font-size: 3.55rem; }
   .hero-strip span { letter-spacing: .05em; }
   .board-label { font-size: .70rem; }
+  .trace-tokens { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
