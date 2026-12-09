@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d18">
+  <meta name="description" content="A course project on masked diffusion language models, using four sentences with known probabilities.">
+  <title>From Masks to Text · Masked Diffusion Lab</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell nav-inner">
+      <a class="brand" href="#top" aria-label="Mask Lab home"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Mask<span>Lab</span></a>
+      <nav aria-label="Experiments">
+        <a href="#forward">Forward</a><a href="#training">Training</a><a href="#reverse">Reverse</a><a href="#compare">Compare</a>
+      </nav>
+      <a class="nav-notes" href="#notes">Method</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero shell" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="rule"></span> Masked diffusion language models</p>
+        <h1 id="hero-title">From Masks<br><em>to Text</em></h1>
+        <p class="hero-description">Mask words in a sentence, train a model to predict them, and generate a new sentence starting from four masks.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#forward">Enter the lab</a>
+          <a class="button ghost" href="#reverse">Try generation</a>
+        </div>
+      </div>
+      <figure class="hero-art" aria-label="Illustration of token states moving through masking and denoising">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <figcaption class="sr-only">A 3D illustration. Violet fragments represent masked tokens, and mint edges mark resolved structure.</figcaption>
+        <span class="scene-label scene-top"><i></i> Illustration</span>
+        <span class="scene-label scene-bottom">Masked <i></i> Visible</span>
+        <button id="motion" class="motion" type="button" aria-label="Pause illustration" title="Pause illustration" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button>
+      </figure>
+      <div class="hero-strip" aria-label="Example sequence from clean text to masked text to a possible completion">
+        <div><span>Clean text</span><strong>The cat eats fish</strong></div>
+        <div><span>Masked context</span><strong>The <mark>[MASK]</mark> eats <mark>[MASK]</mark></strong></div>
+        <div><span>Sampled text</span><strong>The cat eats <em>tuna</em></strong></div>
+      </div>
+    </section>
+
+    <section class="experiment shell" id="forward" aria-labelledby="forward-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="rule"></span> Corruption</p><h2 id="forward-title">The forward process</h2></div>
+        <p>Move the time slider to mask tokens. Compare the number of masks you see with the mean over repeated draws.</p>
+      </div>
+      <div class="lab forward-lab">
+        <div class="lab-main">
+          <div class="lab-heading"><h3>Masking controls</h3></div>
+          <div class="control-row">
+            <label class="select-label" for="sentence">Source sentence<select id="sentence"></select></label>
+            <label class="select-label" for="schedule">Mask schedule<select id="schedule"><option value="linear">Linear · t</option><option value="quadratic">Quadratic · t²</option></select></label>
+          </div>
+          <div class="range-block"><label for="noise">Noise time <i>t</i></label><output id="noise-value" for="noise">0.50</output><input id="noise" type="range" min="0" max="100" value="50"><div class="range-ends"><span>0 · clean</span><span>1 · all masked</span></div></div>
+          <div class="token-board"><div class="board-label"><span>Observed sequence</span><span id="forward-mask-count"></span></div><div id="forward-tokens" class="tokens" aria-label="Observed token positions"></div></div>
+          <div class="action-row"><button id="resample" class="button ghost" type="button">Resample masks</button><button id="send-training" class="button subtle" type="button">Use in Training Lab</button></div>
+        </div>
+        <aside class="lab-side">
+          <span class="label">Absorbing mask</span>
+          <div class="formula" aria-label="The original token has probability one minus m of t. The mask has probability m of t."><i>q</i>(<i>x</i><sub>t</sub><sup>i</sup> | <i>x</i><sub>0</sub><sup>i</sup>) = (1 − <i>m</i>(<i>t</i>)) δ<sub><i>x</i>₀ⁱ</sub> + <i>m</i>(<i>t</i>) δ<sub>M</sub></div>
+          <div class="schedule-chart"><canvas id="schedule-chart" role="img" aria-label="Mask probability as a function of time"></canvas><div class="chart-caption"><span>Mask probability</span><span>Noise time</span></div></div>
+          <div class="stat-grid"><div><span>Mask probability</span><strong id="mask-probability"></strong></div><div><span>Expected masks</span><strong id="expected-masks"></strong></div></div>
+          <p id="forward-detail" class="insight"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="experiment shell" id="training" aria-labelledby="training-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="rule"></span> Denoising objective</p><h2 id="training-title">Training the denoiser</h2></div>
+        <p>Select a masked position and train on the current example. Compare the updated prediction with the exact probabilities for that context.</p>
+      </div>
+      <div class="lab training-lab">
+        <div class="lab-main">
+          <div class="lab-heading"><h3>Masked token prediction</h3><span class="chip">Tabular softmax</span></div>
+          <div class="token-board"><div class="board-label"><span>Training input</span><span id="training-context"></span></div><div id="training-tokens" class="tokens" aria-label="Training token positions"></div></div>
+          <div class="board-label distribution-title"><span id="training-target">Candidate probabilities</span><span class="keys"><i></i> Learned <i></i> Exact</span></div>
+          <div id="training-bars" class="bars" aria-label="Learned and exact token probabilities"></div>
+          <div class="action-row">
+            <button id="train-one" class="button primary" type="button">Train this example</button>
+            <button id="train-many" class="button ghost" type="button">Train 250 examples</button>
+            <button id="train-reset" class="button reset" type="button">Reset</button>
+          </div>
+        </div>
+        <aside class="lab-side">
+          <span class="label">Weighted cross-entropy</span>
+          <div id="training-formula" class="formula"><i>ℓ</i> = <span class="fraction"><span id="weight-numerator">1</span><span><i>t</i></span></span> ∑<sub><i>i</i> masked</sub> −log <i>p</i><sub>θ</sub>(<i>x</i><sub>0</sub><sup>i</sup> | <i>x</i><sub>t</sub>)</div>
+          <p id="training-detail" class="insight"></p>
+          <div class="stat-grid"><div><span>Examples seen</span><strong id="train-updates">0</strong></div><div><span>Expected loss</span><strong id="validation-loss"></strong></div></div>
+          <div class="loss-chart"><canvas id="loss-chart" role="img" aria-label="Expected loss by number of training examples"></canvas><div class="chart-caption"><span>Exact population loss</span><span>Examples seen</span></div></div>
+        </aside>
+      </div>
+      <p id="training-status" class="sr-only" role="status"></p>
+    </section>
+
+    <section class="experiment shell" id="reverse" aria-labelledby="reverse-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="rule"></span> Sampling</p><h2 id="reverse-title">The reverse process</h2></div>
+        <p>Start with four masks. After each reveal, inspect the candidate words for a position that is still masked.</p>
+      </div>
+      <div class="lab reverse-lab">
+        <div class="lab-main">
+          <div class="lab-heading"><h3>Generation controls</h3><span id="reverse-time" class="chip"></span></div>
+          <div class="control-row reverse-controls">
+            <label class="select-label" for="reverse-mode">Sampler<select id="reverse-mode"><option value="joint">Exact joint (schedule)</option><option value="learned">Learned marginals (schedule)</option><option value="ordered">Ordered reveal (heuristic)</option></select></label>
+            <label class="select-label" for="reverse-steps" id="schedule-steps">Schedule steps<select id="reverse-steps"><option>4</option><option selected>8</option><option>12</option><option>20</option></select></label>
+            <label class="select-label" for="reverse-order" id="order-control" hidden>Reveal order<select id="reverse-order"><option value="left">Left to right</option><option value="random">Random</option><option value="confidence" selected>Confidence first</option></select></label>
+            <label class="select-label" for="batch-size" id="batch-control" hidden>Tokens per step<select id="batch-size"><option>1</option><option>2</option><option>4</option></select></label>
+          </div>
+          <div class="token-board reverse-board"><div class="board-label"><span>Current sequence</span><span id="reverse-count"></span></div><div id="reverse-tokens" class="tokens" aria-label="Current generation token positions"></div></div>
+          <div class="range-block trajectory"><label for="timeline">Trajectory</label><output id="timeline-value" for="timeline"></output><input id="timeline" type="range" min="0" max="8" value="0"><div id="trajectory-ticks" class="trajectory-ticks" aria-hidden="true"></div></div>
+          <div class="reveal-history">
+            <div class="board-label"><span>Token reveal map</span><span class="reveal-key"><i></i> Newly visible</span></div>
+            <div id="reveal-map" role="img" aria-label="Four token rows showing when each token becomes visible"></div>
+          </div>
+          <div class="action-row">
+            <button id="reverse-play" class="button primary" type="button">Play</button>
+            <button id="reverse-prev" class="button ghost" type="button">Back</button>
+            <button id="reverse-next" class="button ghost" type="button">Step</button>
+            <button id="reverse-seed" class="button reset" type="button">New seed</button>
+          </div>
+        </div>
+        <aside class="lab-side">
+          <span class="label">Sampler rule</span>
+          <div id="reverse-formula" class="formula"></div>
+          <p id="reverse-detail" class="insight"></p>
+          <div class="stat-grid"><div><span>Mean mask entropy</span><strong id="reverse-entropy"></strong></div><div><span>Compatible rows</span><strong id="reverse-support"></strong></div></div>
+          <div class="entropy-chart"><canvas id="entropy-chart" role="img" aria-label="Mean entropy of remaining masks by generation step"></canvas><div class="chart-caption"><span>Entropy in bits</span><span>Generation step</span></div></div>
+          <div class="board-label distribution-title"><span id="reverse-target">Candidate probabilities</span></div>
+          <div id="reverse-bars" class="bars" aria-label="Sampling candidate probabilities"></div>
+        </aside>
+      </div>
+      <p id="reverse-status" class="sr-only" role="status"></p>
+    </section>
+
+    <section class="experiment shell" id="compare" aria-labelledby="compare-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="rule"></span> Parallel decoding</p><h2 id="compare-title">When tokens depend<br>on each other</h2></div>
+        <p>The subject changes the food distribution. Compare drawing the food after the subject with drawing both words independently.</p>
+      </div>
+      <div class="compare-layout">
+        <article class="compare-story">
+          <span class="label">Conditional view</span>
+          <h3>What does the cat eat?</h3>
+          <div class="context-switch" role="group" aria-label="Context for the object token">
+            <button id="hide-subject" type="button" aria-pressed="true">Hide subject</button><button id="show-subject" type="button" aria-pressed="false">Reveal cat</button>
+          </div>
+          <p id="compare-context" class="context-line"></p>
+          <div id="compare-bars" class="bars" aria-label="Object probabilities with and without the subject"></div>
+          <p id="compare-insight" class="insight" aria-live="polite"></p>
+        </article>
+        <article class="compare-map">
+          <div class="lab-heading"><div><span class="label">Joint view</span><h3>Subject–food pairs</h3></div><span class="chip">Exact enumeration</span></div>
+          <div class="context-switch map-switch" role="group" aria-label="Distribution shown in the table">
+            <button id="show-parallel" type="button" aria-pressed="true">Independent parallel</button><button id="show-sequential" type="button" aria-pressed="false">Sequential</button>
+          </div>
+          <div id="joint-grid"></div>
+          <div class="map-legend"><span><i></i> In the corpus</span><span><i></i> Outside the corpus</span></div>
+          <p id="exact-comparison" class="insight"></p>
+          <div class="action-row"><button id="run-comparison" type="button" class="button primary">Run comparison</button><span id="comparison-count" class="quiet"></span></div>
+          <div id="comparison-result" class="compare-result" role="status">The exact table sums the probability of all eight possible pairs.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="experiment notes shell" id="notes" aria-labelledby="notes-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="rule"></span> Toy experiment</p><h2 id="notes-title">Model and references</h2></div>
+        <p>The experiments use four synthetic sentences and a tabular predictor.</p>
+      </div>
+      <div class="notes-layout">
+        <article class="corpus"><h3>The toy language</h3><dl id="corpus-list"></dl><p>Words are tokens. The exact sampler filters compatible sentences and reveals selected tokens from a single weighted draw. The learned sampler draws separate token predictions from the trained softmax model.</p></article>
+        <div class="reference-list" aria-label="Primary papers">
+          <a href="https://arxiv.org/abs/2107.03006"><span>NeurIPS 2021 / Austin et al.</span><strong>Structured Denoising Diffusion Models in Discrete State-Spaces</strong><small>Absorbing-state transitions</small></a>
+          <a href="https://arxiv.org/html/2406.07524"><span>NeurIPS 2024 / Sahoo et al.</span><strong>Simple and Effective Masked Diffusion Language Models</strong><small>Masked-token objective and reverse process</small></a>
+          <a href="https://arxiv.org/html/2502.09992"><span>NeurIPS 2025 / Nie et al.</span><strong>Large Language Diffusion Models</strong><small>Linear masking, training, and inference</small></a>
+          <a href="https://proceedings.mlr.press/v267/kim25ah.html"><span>ICML 2025 / Kim et al.</span><strong>Train for the Worst, Plan for the Best</strong><small>Adaptive token ordering</small></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><span>From Masks to Text <span class="footer-divider">/</span> Woojin Kim</span><a href="#top">Back to top</a></div></footer>
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>
